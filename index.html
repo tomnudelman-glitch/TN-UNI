@@ -672,6 +672,17 @@ a.pill, a.course { text-decoration: none; }
 
 
 
+
+.qz-kinds { margin-top: 14px; padding-top: 13px; border-top: 2px dashed var(--line);
+  display: flex; flex-wrap: wrap; gap: 7px; align-items: center; font-size: 13px; color: var(--muted); }
+.qz-kinds b { font-size: 13.5px; color: var(--ink); margin-inline-end: 4px; }
+.qz-kinds em { flex-basis: 100%; font-style: normal; font-size: 12.5px; }
+.kind-pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 10px; border-radius: 999px;
+  border: 2px solid var(--outline); background: var(--tint); color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.kind-pill i { font-style: normal; font-weight: 700; color: var(--muted); }
+.qz-kindline { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; letter-spacing: .03em;
+  color: var(--muted); text-transform: none; }
+
 /* ---------- דירוג חשיבות ---------- */
 .tier { display: inline-block; margin-inline-start: 9px; vertical-align: 2px; font-family: var(--font-body);
   font-size: 11.5px; font-weight: 700; letter-spacing: .02em; padding: 1px 9px; border-radius: 999px;
@@ -1754,7 +1765,7 @@ DATA.mehist = {
       title: 'כרבלא חיה היום: עאשוראא ותעזיה',
       tldr: 'הסכסוך אינו היסטורי בלבד. טקסי האבל מחיים את כרבלא מדי שנה, ומשמשים גם כלי פוליטי בידי משטרים ותנועות.',
       pts: [
-        'מסע הלוויה של ח’מינאי עבר בכרבלא, ומאז 2003 הושקעו משאבים רבים בפיתוח מתחם {{najaf-karbala|נג’ף}}, כספית ותודעתית. עד היום מגיעים לשם רבים.',
+        'מסע הלוויה של ח’מינאי עבר בכרבלא, ומאז 2003 הושקעו משאבים רבים בפיתוח מתחם {{najaf-karbala|נג’ף}}, כספית ותודעתית. עד היום מגיעים לשם רבים. [[g-khamenei|שים לב לשם]]',
         '{{taziya|תעזיה}}: הצגה שמחיה את תקופת קרב כרבלא. היא התפתחה באיראן והתפשטה משם לקהילות שיעיות נוספות, אך המקום המרכזי שבו היא "נחגגת" נשאר איראן.',
         'באיראן כ-60% פרסים וכ-40% בני מיעוטים אתניים. שני מיעוטים שאינם פרסים אך הם שיעים: האזרים והערבים השיעים. הטקסים מתקיימים בשפות שונות לפי האזור, אך בכל האזורים השיעיים.',
         'טקסי התעזיה וה{{ashura|עאשוראא}} הם דרך של המשטר והשלטון להעביר מסרים ולשמור על מסורת חיה. חלק מהקינות חוברו לאורך ההיסטוריה, וחלקן חודשו עם מסרים פוליטיים עדכניים.',
@@ -5465,6 +5476,7 @@ function saveKnown() { try { localStorage.setItem('known-terms', JSON.stringify(
 /* ---------- helpers ---------- */
 var $ = function (id) { return document.getElementById(id); };
 var GLOSS = {
+  'g-khamenei': { w: 'שים לב לשם', d: 'כך נרשם בסיכום שלך, אבל ח’מינאי חי. ככל הנראה הכוונה לח’ומייני (נפטר 1989) או למנהיג דת אחר — כדאי לאמת מול ההרצאה לפני הבוחן.' },
   'g-burg': { w: 'בורגנות', d: 'מעמד בעלי הרכוש העירוני: סוחרים, בעלי מלאכה ובעלי הון. מהמילה הגרמנית Burg, עיר מבוצרת, כלומר "תושבי העיר".' },
   'g-flor': { w: 'פלורנטיני', d: 'בן העיר פירנצה שבאיטליה. בלועזית שמה Florence, ומכאן "פלורנטיני".' },
   'g-human': { w: 'הומניזם', d: 'מהמילה הלטינית humanus, אנושי. גישה שמעמידה את האדם, יכולותיו וכבודו במרכז.' },
@@ -6056,31 +6068,203 @@ function maskTerm(def, name) {
   });
   return out;
 }
+/* ---------- מחוללי שאלות ----------
+   כל שאלה נגזרת מהחומר עצמו: הגדרות המושגים, משפטים מהנקודות, השיוך ליחידות.
+   שום עובדה אינה מומצאת — ההיסק היחיד הוא איזה מסיח להציג. */
+var QKIND = {
+  main:  'הבנה',
+  def:   'הגדרה ← מושג',
+  term:  'מושג ← הגדרה',
+  cloze: 'השלמת משפט',
+  year:  'שנים ותאריכים',
+  unit:  'שיוך ליחידה',
+  pair:  'מה נלמד יחד',
+  odd:   'יוצא דופן'
+};
+function rnd(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
+function takeN(pool, n, r) {
+  var p = pool.slice(), out = [];
+  while (out.length < n && p.length) out.push(p.splice(Math.floor(r() * p.length), 1)[0]);
+  return out;
+}
+function trimTo(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1).replace(/\s\S*$/, '') + '…' : s; }
+
+/* כל השנים שמופיעות בקורס, לשימוש כמסיחים */
+var YEAR_RE = /(?:^|[^\d])((?:1[0-9]|20)\d{2})(?=[^\d]|$)/g;
+function yearsIn(s) {
+  var out = [], m;
+  YEAR_RE.lastIndex = 0;
+  while ((m = YEAR_RE.exec(s))) out.push({ y: m[1], at: m.index + m[0].indexOf(m[1]) });
+  return out;
+}
+
 function autoQuestions() {
-  var first = {}, order = [];
+  var first = {}, order = [], unitOf = {}, byUnit = {}, uOrder = [];
   TOPICS.forEach(function (t) {
-    termsOf(t).forEach(function (id) { if (!first[id] && TERMS[id]) { first[id] = t.id; order.push(id); } });
+    var uk = unitKeyOf(t);
+    if (!byUnit[uk]) { byUnit[uk] = { key: uk, terms: {}, list: [] }; uOrder.push(uk); }
+    termsOf(t).forEach(function (id) {
+      if (!TERMS[id]) return;
+      if (!first[id]) { first[id] = t.id; order.push(id); }
+      if (!unitOf[id]) unitOf[id] = {};
+      unitOf[id][uk] = 1;
+      if (!byUnit[uk].terms[id]) { byUnit[uk].terms[id] = 1; byUnit[uk].list.push(id); }
+    });
   });
   if (order.length < 4) return [];
-  var out = [];
-  order.forEach(function (id, i) {
-    var x = TERMS[id], pool = order.filter(function (o) { return o !== id; }), picks = [], seed = i * 13 + 7;
-    while (picks.length < 3 && pool.length) {
-      seed = (seed * 31 + 17) % 9973;
-      picks.push(pool.splice(seed % pool.length, 1)[0]);
-    }
+  var out = [], r = rnd(order.length * 7919 + TOPICS.length);
+  var groups = examGroups(), titleOf = {};
+  groups.forEach(function (g) { titleOf[g.key] = groupTitle(g); });
+
+  /* --- 1 + 2. הגדרה ← מושג, ומושג ← הגדרה --- */
+  order.forEach(function (id) {
+    var x = TERMS[id], others = order.filter(function (o) { return o !== id; });
+    var picks = takeN(others, 3, r);
     if (picks.length < 3) return;
     out.push({
-      id: 'a-' + id, t: first[id], auto: true,
+      id: 'a-' + id, t: first[id], auto: true, kind: 'def', term: id,
       q: 'לאיזה מושג מתאימה ההגדרה הזו? ' + maskTerm(x.d, x.t),
       a: [shortTerm(x.t)].concat(picks.map(function (o) { return shortTerm(TERMS[o].t); })),
       c: 0, why: x.t + ' — ' + x.d
     });
+    var p2 = takeN(others, 3, r);
+    if (p2.length < 3) return;
+    out.push({
+      id: 'd-' + id, t: first[id], auto: true, kind: 'term', term: id,
+      q: 'מה פירוש "' + shortTerm(x.t) + '"?',
+      a: [trimTo(x.d, 190)].concat(p2.map(function (o) { return trimTo(TERMS[o].d, 190); })),
+      c: 0, why: x.t + ' — ' + x.d
+    });
   });
+
+  /* --- 3. השלמת משפט --- */
+  TOPICS.forEach(function (t) {
+    var made = 0;
+    t.pts.forEach(function (pt, pi) {
+      if (made >= 2) return;
+      var marks = [];
+      pt.replace(MARK, function (m, id, txt) { marks.push({ m: m, id: id, txt: txt }); return m; });
+      if (!marks.length) return;
+      var pick = marks[0];
+      if (!TERMS[pick.id]) return;
+      var blanked = strip(pt.replace(pick.m, ' ______ '));
+      if (blanked.length < 70 || blanked.length > 320) return;
+      var key = shortTerm(TERMS[pick.id].t);
+      if (key.length >= 3 && blanked.indexOf(key) > -1) return;   /* התשובה מופיעה במשפט עצמו */
+      var sameUnit = (byUnit[unitKeyOf(t)] || { list: [] }).list.filter(function (o) { return o !== pick.id; });
+      var far = order.filter(function (o) { return o !== pick.id && sameUnit.indexOf(o) < 0; });
+      var picks = takeN(sameUnit, 2, r);
+      picks = picks.concat(takeN(far, 3 - picks.length, r));
+      if (picks.length < 3) return;
+      made++;
+      out.push({
+        id: 'c-' + t.id + '-' + pi, t: t.id, auto: true, kind: 'cloze', term: pick.id,
+        q: 'השלימו את המשפט: ' + blanked,
+        a: [key].concat(picks.map(function (o) { return shortTerm(TERMS[o].t); })),
+        c: 0, why: TERMS[pick.id].t + ' — ' + TERMS[pick.id].d
+      });
+    });
+  });
+
+  /* --- 4. שנים ותאריכים --- */
+  var allYears = {};
+  TOPICS.forEach(function (t) {
+    [t.tldr].concat(t.pts).forEach(function (s) { yearsIn(strip(s)).forEach(function (y) { allYears[y.y] = 1; }); });
+  });
+  Object.keys(TERMS).forEach(function (id) { yearsIn(TERMS[id].d).forEach(function (y) { allYears[y.y] = 1; }); });
+  var yearPool = Object.keys(allYears);
+  if (yearPool.length >= 5) {
+    TOPICS.forEach(function (t) {
+      var made = 0;
+      [t.tldr].concat(t.pts).forEach(function (s, si) {
+        if (made >= 2) return;
+        var plain = strip(s), ys = yearsIn(plain);
+        if (ys.length !== 1) return;
+        if (plain.length < 50 || plain.length > 300) return;
+        /* משפט עם עוד מספרים גדולים מבלבל יותר ממה שהוא בודק */
+        var bigs = plain.match(/\d[\d,]{2,}/g) || [];
+        if (bigs.filter(function (x) { return x.replace(/,/g, '') !== ys[0].y; }).length) return;
+        var y = ys[0];
+        var blanked = plain.slice(0, y.at) + ' ____ ' + plain.slice(y.at + y.y.length);
+        var near = yearPool.filter(function (o) { return o !== y.y && Math.abs(+o - +y.y) <= 200; });
+        var picks = takeN(near, 3, r);
+        picks = picks.concat(takeN(yearPool.filter(function (o) { return o !== y.y && picks.indexOf(o) < 0; }), 3 - picks.length, r));
+        if (picks.length < 3) return;
+        made++;
+        out.push({
+          id: 'y-' + t.id + '-' + si, t: t.id, auto: true, kind: 'year', term: null,
+          q: 'איזו שנה חסרה? ' + blanked,
+          a: [y.y].concat(picks),
+          c: 0, why: plain
+        });
+      });
+    });
+  }
+
+  /* --- 5. שיוך ליחידה --- */
+  var unitKeys = uOrder.filter(function (k) { return titleOf[k]; });
+  if (unitKeys.length >= 4) {
+    unitKeys.forEach(function (uk) {
+      var only = (byUnit[uk].list || []).filter(function (id) {
+        return TERMS[id] && Object.keys(unitOf[id] || {}).length === 1;
+      });
+      takeN(only, 2, r).forEach(function (id) {
+        var picks = takeN(unitKeys.filter(function (k) { return k !== uk; }), 3, r);
+        if (picks.length < 3) return;
+        out.push({
+          id: 'u-' + id, t: first[id], auto: true, kind: 'unit', term: id,
+          q: 'באיזו יחידה נלמד המושג "' + shortTerm(TERMS[id].t) + '"?',
+          a: [titleOf[uk]].concat(picks.map(function (k) { return titleOf[k]; })),
+          c: 0, why: TERMS[id].t + ' מופיע ביחידה "' + titleOf[uk] + '". ' + TERMS[id].d
+        });
+      });
+    });
+  }
+
+  /* --- 6 + 7. מה נלמד יחד, ויוצא דופן --- */
+  if (unitKeys.length >= 4) {
+    unitKeys.forEach(function (uk) {
+      var mine = byUnit[uk].list.filter(function (id) { return TERMS[id]; });
+      if (mine.length < 3) return;
+      var outside = order.filter(function (id) { return !(unitOf[id] || {})[uk]; });
+      if (outside.length < 3) return;
+
+      var anchor = takeN(mine, 1, r)[0];
+      var mate = takeN(mine.filter(function (x) { return x !== anchor; }), 1, r)[0];
+      var far3 = takeN(outside, 3, r);
+      if (mate && far3.length === 3) {
+        out.push({
+          id: 'g-' + uk, t: first[anchor], auto: true, kind: 'pair', term: anchor,
+          q: 'איזה מהמושגים האלה נלמד באותה יחידה עם "' + shortTerm(TERMS[anchor].t) + '"?',
+          a: [shortTerm(TERMS[mate].t)].concat(far3.map(function (o) { return shortTerm(TERMS[o].t); })),
+          c: 0, why: 'שניהם ביחידה "' + titleOf[uk] + '". ' + TERMS[mate].t + ' — ' + TERMS[mate].d
+        });
+      }
+      var three = takeN(mine, 3, r), odd = takeN(outside, 1, r)[0];
+      if (three.length === 3 && odd) {
+        out.push({
+          id: 'x-' + uk, t: first[three[0]], auto: true, kind: 'odd', term: odd,
+          q: 'שלושה מהמושגים האלה נלמדו ביחידה "' + titleOf[uk] + '". איזה מהם לא?',
+          a: [shortTerm(TERMS[odd].t)].concat(three.map(function (o) { return shortTerm(TERMS[o].t); })),
+          c: 0, why: TERMS[odd].t + ' אינו ביחידה הזו. ' + TERMS[odd].d
+        });
+      }
+    });
+  }
   return out;
 }
+var QPCACHE = {};
 function quizPool() {
-  return QUIZ.concat(autoQuestions()).filter(function (q) { return topicById(q.t); });
+  if (!QPCACHE[state.course]) {
+    QPCACHE[state.course] = QUIZ.concat(autoQuestions()).filter(function (q) { return topicById(q.t); })
+      .map(function (q) { if (!q.kind) q.kind = 'main'; return q; });
+  }
+  return QPCACHE[state.course];
+}
+function poolByKind(pool) {
+  var by = {}, ks = [];
+  pool.forEach(function (q) { if (!by[q.kind]) { by[q.kind] = 0; ks.push(q.kind); } by[q.kind]++; });
+  return { by: by, kinds: ks };
 }
 function semsInCourse() {
   var seen = {}, out = [];
@@ -6118,7 +6302,24 @@ function qzStore(key, val) {
 }
 function doneKey() { return 'rn:qzdone:' + state.course; }
 function scoreKey() { return 'rn:qzscore:' + state.course; }
-var TERM_SHARE = 0.3; /* roughly a third of every test is concept questions */
+/* כל בוחן מערבב בין סוגי השאלות: שאלות ההבנה הכתובות ביד תופסות עד חצי, והשאר מתחלק בסבב בין הסוגים */
+function pickMix(avail, want) {
+  var by = {}, kinds = [];
+  avail.forEach(function (q) { if (!by[q.kind]) { by[q.kind] = []; kinds.push(q.kind); } by[q.kind].push(q); });
+  kinds.forEach(function (k) { by[k] = shuffled(by[k]); });
+  var out = [];
+  if (by.main) out = by.main.splice(0, Math.min(by.main.length, Math.ceil(want / 2)));
+  var order = shuffled(kinds.filter(function (k) { return k !== 'main'; }));
+  if (by.main && by.main.length) order.push('main');
+  if (!order.length) return shuffled(out).slice(0, want);
+  var i = 0, guard = 0;
+  while (out.length < want && guard++ < want * 30) {
+    var k = order[i % order.length]; i++;
+    if (by[k] && by[k].length) out.push(by[k].shift());
+    else if (!order.some(function (kk) { return by[kk] && by[kk].length; })) break;
+  }
+  return shuffled(out);
+}
 /* שאלה שנענתה נכון יוצאת מהמאגר עד שכל שאר השאלות נשאלו. תשובה שגויה מחזירה אותה פנימה. */
 function cycleDone() { return qzStore(doneKey()) || []; }
 function markAnswer(qid, right) {
@@ -6136,7 +6337,7 @@ function cycleStats(pool) {
 function focusFilter(pool) {
   function keep(cut) {
     return pool.filter(function (q) {
-      if (q.auto) return tierOf(q.id.slice(2)) >= cut;
+      if (q.term) return tierOf(q.term) >= cut;
       var t = topicById(q.t);
       return t && topicTier(t) >= cut;
     });
@@ -6157,12 +6358,7 @@ function startQuiz(sc, only) {
     var done = cycleDone();
     var avail = pool.filter(function (q) { return done.indexOf(q.id) < 0; });
     if (avail.length < want) { qzStore(doneKey(), []); avail = pool; wrapped = true; }
-    var main = avail.filter(function (q) { return !q.auto; });
-    var term = avail.filter(function (q) { return q.auto; });
-    var wantT = Math.min(term.length, Math.round(want * TERM_SHARE));
-    var wantM = Math.min(main.length, want - wantT);
-    wantT = Math.min(term.length, want - wantM);
-    picked = shuffled(shuffled(main).slice(0, wantM).concat(shuffled(term).slice(0, wantT)));
+    picked = pickMix(avail, want);
   }
   state.qz = {
     scope: sc, done: false, idx: 0, wrapped: wrapped, poolN: pool.length,
@@ -6184,7 +6380,7 @@ function quizSetup(pool) {
   var sems = semsInCourse(), sem = sems.length === 1 ? sems[0] : null;
   var gs = examGroups(), scores = qzStore(scoreKey()) || {};
   var cs = cycleStats(pool), left = cs.total - cs.done;
-  var fpool = focusFilter(pool);
+  var fpool = focusFilter(pool), pk = poolByKind(pool);
   function last(k) {
     var s = scores[k];
     return s ? ' <span class="qz-last">אחרון: ' + s.s + '/' + s.n + '</span>' : '';
@@ -6213,10 +6409,10 @@ function quizSetup(pool) {
       '<label class="qz-focus"><input type="checkbox" data-focus="1"' + (state.focus ? ' checked' : '') + '>' +
         '<span><b>מיקוד: מה שהחומר מדגיש</b> — רק שאלות שנוגעות למושגי ליבה (' + fpool.length + ' מתוך ' + pool.length + ' שאלות). ' +
         'נמדד לפי חזרה על המושג ביחידות שונות, אורך הטיפול בו והופעה בכמה סוגי מקור.</span></label>' +
-      '<p class="qz-pool" style="margin-top:10px">מאגר: ' + pool.length + ' שאלות (' +
-      pool.filter(function (q) { return !q.auto; }).length + ' הבנה, ' +
-      pool.filter(function (q) { return q.auto; }).length + ' מושגים)' +
-      (sem ? ' · סמסטר ' + sem + '׳' : ' · ' + sems.length + ' סמסטרים') + '.</p></div>' +
+      '<div class="qz-kinds"><b>מאגר: ' + pool.length + ' שאלות' +
+      (sem ? ' · סמסטר ' + sem + '׳' : ' · ' + sems.length + ' סמסטרים') + '</b>' +
+      pk.kinds.map(function (k) { return '<span class="kind-pill">' + (QKIND[k] || k) + ' <i>' + pk.by[k] + '</i></span>'; }).join('') +
+      '<em>כל בוחן מערבב בין הסוגים.</em></div></div>' +
     (units ? '<div class="qz-card"><h3>בוחן קצר לפי יחידה</h3><p>5 שאלות על הרצאה או על חומר קריאה אחד.</p>' +
       '<div class="qz-grid">' + units + '</div></div>' : '') +
     (opts ? '<div class="qz-card"><h3>בוחן קצר לפי נושא</h3><p>5 שאלות על תת-נושא אחד.</p>' +
@@ -6243,6 +6439,7 @@ function quizRun() {
     '<div class="qz-top"><b>' + scopeLabel(z.scope) + '</b><span>שאלה ' + (z.idx + 1) + ' מתוך ' + n + '</span>' +
       '<button class="linkish" data-qzquit="1" style="margin-inline-start:auto">יציאה</button></div>' +
     '<div class="qz-bar"><i style="width:' + Math.round((z.idx + (answered ? 1 : 0)) / n * 100) + '%"></i></div>' +
+    '<p class="qz-kindline">' + (QKIND[q.kind] || 'שאלה') + '</p>' +
     (z.wrapped && z.idx === 0 ? '<p class="qz-pool qz-wrap">עברת על כל מאגר השאלות — הבוחן הזה פותח סבב חדש.</p>' : '') +
     '<p class="qz-q">' + q.q + '</p>' +
     '<div class="qz-opts">' + opts + '</div>' +
