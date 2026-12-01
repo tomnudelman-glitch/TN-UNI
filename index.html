@@ -683,6 +683,50 @@ a.pill, a.course { text-decoration: none; }
 .qz-kindline { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; letter-spacing: .03em;
   color: var(--muted); text-transform: none; }
 
+
+/* ---------- מפה: חץ אל התשובה והתקדמות בלחיצה ---------- */
+.mring { fill: none; stroke: hsl(42 86% 46%); stroke-width: 4; stroke-dasharray: 9 7; pointer-events: none;
+  opacity: .95; animation: mring-spin 9s linear infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes mring-spin { to { stroke-dashoffset: -64; } }
+@media (prefers-reduced-motion: reduce) { .mring { animation: none; } }
+.map-board { touch-action: pan-y; }
+.map-board.panning { cursor: grabbing; }
+.map-board.panning .mc, .map-board.panning .mhit { cursor: grabbing; }
+.map-zoom { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; display: flex; flex-wrap: wrap;
+  gap: 6px; align-items: center; z-index: 2; }
+.map-zoom button { font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 5px 11px;
+  border-radius: 999px; border: 2px solid var(--outline); background: var(--surface); color: var(--ink);
+  box-shadow: 2px 2px 0 var(--pop-c); }
+.map-zoom button[aria-pressed="true"] { background: hsl(var(--h) var(--pill-s) var(--pill-l)); }
+.map-zoom button:hover { border-color: var(--accent); }
+.mz-hint { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface);
+  border: 2px solid var(--outline); border-radius: 999px; padding: 4px 10px; }
+
+.marrow { pointer-events: none; }
+.marrow line { stroke: hsl(4 72% 44%); stroke-width: 7; stroke-linecap: round; }
+.marrow polygon { fill: hsl(4 72% 44%); }
+.marrow { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3)); animation: marrow-in .32s cubic-bezier(.2,.9,.3,1.4); transform-box: fill-box; }
+@keyframes marrow-in { from { opacity: 0; } to { opacity: 1; } }
+:root:not([data-theme="light"]) .marrow line, :root[data-theme="dark"] .marrow line { stroke: hsl(4 78% 62%); }
+:root:not([data-theme="light"]) .marrow polygon, :root[data-theme="dark"] .marrow polygon { fill: hsl(4 78% 62%); }
+.map-verdict { margin-top: 14px; padding: 15px 17px; border: 2px solid var(--outline); border-radius: 18px;
+  background: var(--surface); box-shadow: 4px 4px 0 var(--pop-c); }
+.map-verdict.good { border-color: hsl(146 42% 34%); }
+.map-verdict.wrong { border-color: hsl(4 52% 44%); }
+.mv-t { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 25px; line-height: 1.1; }
+.map-verdict.good .mv-t { color: hsl(146 48% 30%); }
+.map-verdict.wrong .mv-t { color: hsl(4 54% 40%); }
+:root:not([data-theme="light"]) .map-verdict.good .mv-t, :root[data-theme="dark"] .map-verdict.good .mv-t { color: hsl(146 46% 68%); }
+:root:not([data-theme="light"]) .map-verdict.wrong .mv-t, :root[data-theme="dark"] .map-verdict.wrong .mv-t { color: hsl(4 70% 72%); }
+.mv-d { margin: 5px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.map-next { margin-top: 13px; width: 100%; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  background: hsl(var(--h) var(--pill-s) var(--pill-l)); color: var(--ink); border: 2px solid var(--outline); border-radius: 12px;
+  padding: 11px 14px; box-shadow: 3px 3px 0 var(--pop-c); }
+.map-next:hover { filter: brightness(1.07); }
+.map-next:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pop-c); }
+.mv-k { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.map-opts button:disabled { cursor: default; opacity: 1; }
+
 /* ---------- דירוג חשיבות ---------- */
 .tier { display: inline-block; margin-inline-start: 9px; vertical-align: 2px; font-family: var(--font-body);
   font-size: 11.5px; font-weight: 700; letter-spacing: .02em; padding: 1px 9px; border-radius: 999px;
@@ -749,12 +793,12 @@ a.pill, a.course { text-decoration: none; }
   padding: 7px 14px; border-radius: 12px; cursor: pointer; }
 .map-modes button:hover { color: var(--ink); }
 .map-modes button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 2px 2px 0 var(--pop-c); }
-.map-wrap { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.map-wrap { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .map-board { position: relative; min-width: 0; background: var(--sea); border: 2px solid var(--outline);
   border-radius: 22px; box-shadow: 4px 4px 0 var(--pop-c); overflow: hidden; }
 .map-board { overflow-x: auto; }
 .map-board svg { display: block; width: 100%; height: auto; }
-@media (max-width: 700px) { .map-board svg { min-width: 680px; } }
+@media (max-width: 760px) { .map-board svg { min-width: 760px; } }
 .mc { fill: var(--land); stroke: var(--coast); stroke-width: 1.6; stroke-linejoin: round; cursor: pointer;
   transition: fill 0.12s ease; }
 .mc:hover { fill: var(--land-h); }
@@ -808,7 +852,7 @@ a.pill, a.course { text-decoration: none; }
 .map-foot { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .map-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .map-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; }
-@media (max-width: 900px) { .map-wrap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1040px) { .map-wrap { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- ציר זמן ---------- */
 .tlcta { position: relative; overflow: hidden; border: 2px solid var(--outline); border-radius: 26px; box-shadow: 5px 5px 0 var(--pop-c);
@@ -6567,21 +6611,37 @@ var MC = [
     c: [269, 215], lab: [240, 172], d: 'M262.4,208.3L265.8,210.4L276.6,208.5L279.5,211.7L289.6,211.1L267.3,223.6L256.9,219.7L254.1,213.9Z' }
 ];
 
-var MAP_MODES = [['learn', 'לימוד'], ['where', 'איפה המדינה?'], ['which', 'איזו מדינה זו?'], ['flag', 'דגלים']];
-var mapSt = { mode: 'learn', sel: null, names: false, queue: [], i: 0, score: 0, lock: false, mark: {} };
+var MAP_MODES = [['learn', 'לימוד'], ['where', 'איפה המדינה?'], ['which', 'איזו מדינה זו?'], ['flag', 'דגלים'], ['rel', 'סוני או שיעי?'], ['data', 'בירה ולאום']];
+var MAP_PICK = { which: 1, rel: 1, data: 1 }; /* מצבים שבהם המדינה מסומנת והתשובה היא כפתור */
+var mapSt = { mode: 'learn', sel: null, names: false, queue: [], fields: null, i: 0, score: 0,
+  lock: false, mark: {}, arrow: null, last: null, z: 1, cx: MAPW / 2, cy: MAPH / 2 };
 function mcById(id) { for (var i = 0; i < MC.length; i++) if (MC[i].id === id) return MC[i]; return null; }
 function mapBest(mode) { try { return +(localStorage.getItem('rn:map:' + mode) || 0); } catch (e) { return 0; } }
 function mapSaveBest(mode, v) { try { if (v > mapBest(mode)) localStorage.setItem('rn:map:' + mode, v); } catch (e) {} }
 
+var MAP_ZOOMS = [1, 1.7, 2.6];
+function mapViewBox() {
+  var w = MAPW / mapSt.z, hh = MAPH / mapSt.z;
+  mapSt.cx = Math.max(w / 2, Math.min(MAPW - w / 2, mapSt.cx));
+  mapSt.cy = Math.max(hh / 2, Math.min(MAPH - hh / 2, mapSt.cy));
+  return (mapSt.cx - w / 2).toFixed(1) + ' ' + (mapSt.cy - hh / 2).toFixed(1) + ' ' + w.toFixed(1) + ' ' + hh.toFixed(1);
+}
+function mapZoom(z, cx, cy) {
+  mapSt.z = z;
+  if (z === 1) { mapSt.cx = MAPW / 2; mapSt.cy = MAPH / 2; }
+  else if (cx !== undefined) { mapSt.cx = cx; mapSt.cy = cy; }
+  renderMap();
+}
+function mapFocus(c) { if (mapSt.z > 1 && c) { mapSt.cx = c.c[0]; mapSt.cy = c.c[1]; } }
 function drawMap() {
-  var s = '<svg viewBox="0 0 ' + MAPW + ' ' + MAPH + '" role="img" aria-label="מפת המזרח התיכון">';
+  var s = '<svg viewBox="' + mapViewBox() + '" role="img" aria-label="מפת המזרח התיכון">';
   s += '<path class="mbg" d="' + MAPBG + '"/>';
   MC.forEach(function (c) {
     var k = mapSt.mark[c.id] || '';
-    if (!k && mapSt.mode === 'which' && mapSt.i < mapSt.queue.length && mapSt.queue[mapSt.i] === c.id) k = 'ask';
+    if (!k && MAP_PICK[mapSt.mode] && mapSt.i < mapSt.queue.length && mapSt.queue[mapSt.i] === c.id) k = 'ask';
     if (!k && mapSt.sel === c.id) k = 'sel';
     s += '<path class="mc ' + k + '" d="' + c.d + '" data-mc="' + c.id + '"><title>' +
-      (mapSt.mode === 'learn' || mapSt.mark[c.id] ? c.n : 'מדינה') + '</title></path>';
+      (mapSt.mode === 'learn' || MAP_PICK[mapSt.mode] || mapSt.mark[c.id] ? c.n : 'מדינה') + '</title></path>';
   });
   MC.forEach(function (c) {
     if (c.lab) s += '<circle class="mhit" cx="' + c.c[0] + '" cy="' + c.c[1] + '" r="' + (c.r || 15) + '" data-mc="' + c.id + '"></circle>';
@@ -6598,8 +6658,44 @@ function drawMap() {
       }
     });
   }
+  if (MAP_PICK[mapSt.mode] && mapSt.i < mapSt.queue.length) {
+    var qc = mcById(mapSt.queue[mapSt.i]);
+    if (qc) s += '<circle class="mring" cx="' + qc.c[0] + '" cy="' + qc.c[1] + '" r="' +
+      (30 / Math.sqrt(mapSt.z)).toFixed(1) + '"/>';
+  }
+  if (mapSt.arrow) { var ac = mcById(mapSt.arrow); if (ac) s += mapArrow(ac); }
   s += '</svg>';
+  s += '<div class="map-zoom">' + MAP_ZOOMS.map(function (z, i) {
+    return '<button data-mapzoom="' + z + '" aria-pressed="' + (mapSt.z === z) + '">' +
+      (i === 0 ? 'מפה מלאה' : '×' + z) + '</button>';
+  }).join('') +
+    (MAP_PICK[mapSt.mode] && mapSt.i < mapSt.queue.length
+      ? '<button data-mapfocus="1">התמקד במדינה</button>' : '') +
+    (mapSt.z > 1 ? '<span class="mz-hint">אפשר לגרור</span>' : '') + '</div>';
   $('map-board').innerHTML = s;
+}
+/* חץ שמצביע על המדינה הנכונה. מגיע מכיוון חוץ המפה כדי לא להסתיר את המדינה עצמה. */
+function mapArrow(c) {
+  var cx = c.c[0], cy = c.c[1];
+  var vx = cx - MAPW / 2, vy = cy - MAPH / 2;
+  var m = Math.sqrt(vx * vx + vy * vy);
+  var ux, uy;
+  if (m < 40) { ux = 0.6; uy = -0.8; } else { ux = vx / m; uy = vy / m; }
+  var L = 96, GAP = 17, PAD = 14;
+  function inside(x, y) { return x > PAD && x < MAPW - PAD && y > PAD && y < MAPH - PAD; }
+  var sx = cx + ux * L, sy = cy + uy * L;
+  if (!inside(sx, sy)) { ux = -ux; uy = -uy; sx = cx + ux * L; sy = cy + uy * L; }
+  if (!inside(sx, sy)) { ux = 0.6; uy = -0.8; sx = cx + ux * L; sy = cy + uy * L; }
+  var ex = cx + ux * GAP, ey = cy + uy * GAP;
+  var ang = Math.atan2(ey - sy, ex - sx), hw = 10, hl = 22;
+  var cos = Math.cos(ang), sin = Math.sin(ang);
+  function f(v) { return v.toFixed(1); }
+  return '<g class="marrow" aria-hidden="true">' +
+    '<line x1="' + f(sx) + '" y1="' + f(sy) + '" x2="' + f(ex - hl * 0.75 * cos) + '" y2="' + f(ey - hl * 0.75 * sin) + '"/>' +
+    '<polygon points="' + f(ex) + ',' + f(ey) + ' ' +
+      f(ex - hl * cos + hw * sin) + ',' + f(ey - hl * sin - hw * cos) + ' ' +
+      f(ex - hl * cos - hw * sin) + ',' + f(ey - hl * sin + hw * cos) + '"/>' +
+    '</g>';
 }
 function flagSvg(id, cls) {
   return '<svg class="' + cls + '" viewBox="0 0 4 3" aria-hidden="true"><use href="#fl-' + id + '" width="4" height="3"/></svg>';
@@ -6613,8 +6709,34 @@ function mapCard(c) {
 }
 function mapStart(mode) {
   mapSt.mode = mode; mapSt.sel = null; mapSt.mark = {}; mapSt.lock = false; mapSt.score = 0; mapSt.i = 0;
-  mapSt.queue = shuffled(MC.map(function (c) { return c.id; }));
+  mapSt.arrow = null; mapSt.last = null; mapSt.opts = null; mapSt.optsFor = null;
+  var ids = shuffled(MC.map(function (c) { return c.id; }));
+  if (mode === 'data') {
+    var pairs = [];
+    ids.forEach(function (id) { pairs.push([id, 'cap']); pairs.push([id, 'nat']); });
+    pairs = shuffled(pairs);
+    mapSt.queue = pairs.map(function (p) { return p[0]; });
+    mapSt.fields = pairs.map(function (p) { return p[1]; });
+  } else if (mode === 'rel') {
+    mapSt.queue = ids;
+    mapSt.fields = ids.map(function () { return 'rel'; });
+  } else {
+    mapSt.queue = ids; mapSt.fields = null;
+  }
   renderMap();
+}
+var MAP_FIELD = {
+  rel: { q: 'מהו הזרם או ההשתייכות הדתית של המדינה המסומנת?', get: function (c) { return c.relt; }, lab: 'דת' },
+  cap: { q: 'מהי בירת המדינה המסומנת?', get: function (c) { return c.cap; }, lab: 'בירה' },
+  nat: { q: 'מהו הלאום העיקרי במדינה המסומנת?', get: function (c) { return c.nat; }, lab: 'לאום' }
+};
+function mapField() { return (mapSt.fields && mapSt.fields[mapSt.i]) || null; }
+function mapValOpts(cur, f) {
+  var g = MAP_FIELD[f].get, right = g(cur), seen = {};
+  seen[right] = 1;
+  var others = [];
+  shuffled(MC).forEach(function (c) { var v = g(c); if (!seen[v]) { seen[v] = 1; others.push(v); } });
+  return shuffled([right].concat(others.slice(0, 3)));
 }
 function mapScoreBar() {
   var n = mapSt.queue.length, done = mapSt.i;
@@ -6659,29 +6781,83 @@ function renderMap() {
     } else if (mapSt.mode === 'flag') {
       side = '<div class="map-ask"><p class="q">של מי הדגל הזה? לחץ על המדינה במפה</p>' +
         flagSvg(cur.id, 'qfl') + mapScoreBar() + '</div>';
-    } else {
+    } else if (mapSt.mode === 'which') {
+      if (!mapSt.opts || mapSt.optsFor !== cur.id) { mapSt.opts = mapOpts(cur); mapSt.optsFor = cur.id; }
       side = '<div class="map-ask"><p class="q">המדינה המסומנת בצהוב היא…</p>' +
-        '<div class="map-opts">' + mapOpts(cur).map(function (o) {
-          return '<button data-mapans="' + o.id + '">' + o.n + '</button>';
+        '<div class="map-opts">' + mapSt.opts.map(function (o) {
+          var cls = '', dis = '';
+          if (mapSt.lock) {
+            dis = ' disabled';
+            if (o.id === cur.id) cls = ' class="ok"';
+            else if (mapSt.last && mapSt.last.picked === o.id) cls = ' class="bad"';
+          }
+          return '<button' + cls + dis + ' data-mapans="' + o.id + '">' + o.n + '</button>';
+        }).join('') + '</div>' + mapScoreBar() + '</div>';
+    } else if (MAP_FIELD[mapField()]) {
+      var f = mapField(), fd = MAP_FIELD[f], key = cur.id + ':' + f;
+      if (!mapSt.opts || mapSt.optsFor !== key) { mapSt.opts = mapValOpts(cur, f); mapSt.optsFor = key; }
+      side = '<div class="map-ask"><p class="q">' + fd.q + '</p>' +
+        '<div class="map-opts">' + mapSt.opts.map(function (v) {
+          var cls = '', dis = '';
+          if (mapSt.lock) {
+            dis = ' disabled';
+            if (v === fd.get(cur)) cls = ' class="ok"';
+            else if (mapSt.last && mapSt.last.val === v) cls = ' class="bad"';
+          }
+          return '<button' + cls + dis + ' data-mapval="' + String(v).replace(/"/g, '&quot;') + '">' + v + '</button>';
         }).join('') + '</div>' + mapScoreBar() + '</div>';
     }
-    if (mapSt.lock) side += mapCard(cur);
+    if (mapSt.lock) {
+      var lastOne = mapSt.i === mapSt.queue.length - 1;
+      var good = mapSt.last && mapSt.last.right, det;
+      if (mapSt.last && mapSt.last.correct !== undefined) {
+        det = good ? cur.n + ' — ' + mapSt.last.correct + '.'
+                   : 'התשובה הנכונה: ' + mapSt.last.correct + ' (' + cur.n + '). סימנת "' + mapSt.last.val + '".';
+      } else {
+        det = good ? cur.n + ' מסומנת בירוק על המפה.'
+                   : 'החץ על המפה מצביע על ' + cur.n + '. ' +
+                     (mapSt.last && mapSt.last.picked && mcById(mapSt.last.picked)
+                       ? 'סימנת את ' + mcById(mapSt.last.picked).n + ' (באדום).' : '');
+      }
+      side += '<div class="map-verdict ' + (good ? 'good' : 'wrong') + '">' +
+        '<p class="mv-t">' + (good ? 'נכון' : 'לא נכון') + '</p>' +
+        '<p class="mv-d">' + det + '</p>' +
+        '<button class="map-next" id="map-next" data-mapnext="1">' +
+        (lastOne ? 'לסיכום' : 'לשאלה הבאה') + ' <span aria-hidden="true">←</span></button>' +
+        '<p class="mv-k">אפשר גם Enter או רווח</p></div>';
+      side += mapCard(cur);
+    }
   }
   $('map-side').innerHTML = side;
 }
 function mapAdvance() {
-  mapSt.i++; mapSt.lock = false; mapSt.mark = {};
+  if (!mapSt.lock) return;
+  mapSt.i++; mapSt.lock = false; mapSt.mark = {}; mapSt.arrow = null; mapSt.last = null;
   if (mapSt.i >= mapSt.queue.length) mapSaveBest(mapSt.mode, mapSt.score);
   renderMap();
+  var nx = $('map-next'); if (nx) nx.focus();
+}
+function mapAnswerVal(val) {
+  if (mapSt.lock || mapSt.i >= mapSt.queue.length) return;
+  var cur = mcById(mapSt.queue[mapSt.i]), f = mapField();
+  if (!f || !MAP_FIELD[f]) return;
+  var correct = MAP_FIELD[f].get(cur), right = val === correct;
+  mapSt.lock = true;
+  mapSt.last = { right: right, val: val, correct: correct };
+  if (right) mapSt.score++;
+  renderMap();
+  var nx = $('map-next'); if (nx) nx.focus();
 }
 function mapAnswer(pickedId) {
   if (mapSt.lock || mapSt.i >= mapSt.queue.length) return;
   var cur = mcById(mapSt.queue[mapSt.i]);
+  var right = pickedId === cur.id;
   mapSt.lock = true;
-  if (pickedId === cur.id) { mapSt.score++; mapSt.mark[cur.id] = 'ok'; }
-  else { mapSt.mark[pickedId] = 'bad'; mapSt.mark[cur.id] = 'ok'; }
+  mapSt.last = { right: right, picked: pickedId };
+  if (right) { mapSt.score++; mapSt.mark[cur.id] = 'ok'; mapSt.arrow = null; }
+  else { mapSt.mark[pickedId] = 'bad'; mapSt.mark[cur.id] = 'ok'; mapSt.arrow = cur.id; mapFocus(cur); }
   renderMap();
-  setTimeout(mapAdvance, pickedId === cur.id ? 900 : 1900);
+  var nx = $('map-next'); if (nx) nx.focus();
 }
 function openMap() {
   state.map = 1; state.home = false; state.tl = null; hidePop();
@@ -6814,6 +6990,15 @@ document.addEventListener('click', function (e) {
   if (d.page === 'map') { return openMap(); }
   if (d.mapmode) { mapStart(d.mapmode); return; }
   if (d.mapagain) { mapStart(mapSt.mode); return; }
+  if (mapSt.dragged && Date.now() - mapSt.dragged < 250) { mapSt.dragged = 0; return; }
+  if (d.mapnext) { return mapAdvance(); }
+  if (d.mapzoom) { return mapZoom(+d.mapzoom); }
+  if (d.mapfocus) {
+    var fc = mcById(mapSt.queue[mapSt.i]);
+    if (fc) { mapSt.z = 2.6; mapSt.cx = fc.c[0]; mapSt.cy = fc.c[1]; renderMap(); }
+    return;
+  }
+  if (d.mapval !== undefined) { return mapAnswerVal(d.mapval); }
   if (d.mapans) { return mapAnswer(d.mapans); }
   if (d.mc) {
     if (mapSt.mode === 'learn') { mapSt.sel = d.mc; renderMap(); return; }
@@ -6895,10 +7080,44 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') hidePop();
+  if (state.map && mapSt.lock && (e.key === 'Enter' || e.key === ' ')) {
+    var ae = document.activeElement;
+    if (!ae || ae.tagName !== 'INPUT') { e.preventDefault(); mapAdvance(); return; }
+  }
   if (state.view === 'cards' && e.key === ' ' && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'BUTTON') {
     e.preventDefault(); state.flipped = !state.flipped; renderContent();
   }
 });
+(function () {
+  var board = $('map-board');
+  if (!board) return;
+  var drag = null;
+  board.addEventListener('pointerdown', function (e) {
+    if (mapSt.z === 1 || e.target.closest('.map-zoom')) return;
+    drag = { x: e.clientX, y: e.clientY, cx: mapSt.cx, cy: mapSt.cy, moved: 0 };
+  });
+  board.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var svg = board.querySelector('svg');
+    if (!svg) return;
+    var sc = (MAPW / mapSt.z) / svg.getBoundingClientRect().width;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+    if (drag.moved < 4) return;
+    e.preventDefault();
+    mapSt.cx = drag.cx - dx * sc; mapSt.cy = drag.cy - dy * sc;
+    svg.setAttribute('viewBox', mapViewBox());
+    board.classList.add('panning');
+  });
+  function endDrag() {
+    if (drag && drag.moved >= 4) mapSt.dragged = Date.now();
+    drag = null;
+    board.classList.remove('panning');
+  }
+  board.addEventListener('pointerup', endDrag);
+  board.addEventListener('pointercancel', endDrag);
+  board.addEventListener('pointerleave', endDrag);
+})();
 window.addEventListener('scroll', hidePop, { passive: true });
 $('q').addEventListener('input', function (e) { state.q = e.target.value.trim().toLowerCase(); renderContent(); });
 window.addEventListener('hashchange', function () {
