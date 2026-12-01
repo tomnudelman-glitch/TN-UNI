@@ -1685,7 +1685,7 @@ DATA.mehist = {
       ]
     },
     {
-      id: 'm13', wk: '05.11', src: 'mine', srcLabel: 'סיכום שיעור 4 · 05.11',
+      id: 'm13', wk: '05.11', src: 'mine', srcLabel: 'סיכום שיעור 4 · 05.11', noquiz: true,
       title: 'המטלה: סיכום וביקורת של מאמר',
       tldr: 'עמוד אחד בכיתה, בלי מחשב ובלי טלפון: מיקוד המאמר, העיקרים וביקורת קצרה, בכתיבה אחידה ונטרלית.',
       pts: [
@@ -6076,10 +6076,7 @@ var QKIND = {
   def:   'הגדרה ← מושג',
   term:  'מושג ← הגדרה',
   cloze: 'השלמת משפט',
-  year:  'שנים ותאריכים',
-  unit:  'שיוך ליחידה',
-  pair:  'מה נלמד יחד',
-  odd:   'יוצא דופן'
+  year:  'שנים ותאריכים'
 };
 function rnd(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
 function takeN(pool, n, r) {
@@ -6099,22 +6096,18 @@ function yearsIn(s) {
 }
 
 function autoQuestions() {
-  var first = {}, order = [], unitOf = {}, byUnit = {}, uOrder = [];
+  var first = {}, order = [], byUnit = {};
   TOPICS.forEach(function (t) {
     var uk = unitKeyOf(t);
-    if (!byUnit[uk]) { byUnit[uk] = { key: uk, terms: {}, list: [] }; uOrder.push(uk); }
+    if (!byUnit[uk]) byUnit[uk] = { terms: {}, list: [] };
     termsOf(t).forEach(function (id) {
       if (!TERMS[id]) return;
       if (!first[id]) { first[id] = t.id; order.push(id); }
-      if (!unitOf[id]) unitOf[id] = {};
-      unitOf[id][uk] = 1;
       if (!byUnit[uk].terms[id]) { byUnit[uk].terms[id] = 1; byUnit[uk].list.push(id); }
     });
   });
   if (order.length < 4) return [];
   var out = [], r = rnd(order.length * 7919 + TOPICS.length);
-  var groups = examGroups(), titleOf = {};
-  groups.forEach(function (g) { titleOf[g.key] = groupTitle(g); });
 
   /* --- 1 + 2. הגדרה ← מושג, ומושג ← הגדרה --- */
   order.forEach(function (id) {
@@ -6201,62 +6194,13 @@ function autoQuestions() {
     });
   }
 
-  /* --- 5. שיוך ליחידה --- */
-  var unitKeys = uOrder.filter(function (k) { return titleOf[k]; });
-  if (unitKeys.length >= 4) {
-    unitKeys.forEach(function (uk) {
-      var only = (byUnit[uk].list || []).filter(function (id) {
-        return TERMS[id] && Object.keys(unitOf[id] || {}).length === 1;
-      });
-      takeN(only, 2, r).forEach(function (id) {
-        var picks = takeN(unitKeys.filter(function (k) { return k !== uk; }), 3, r);
-        if (picks.length < 3) return;
-        out.push({
-          id: 'u-' + id, t: first[id], auto: true, kind: 'unit', term: id,
-          q: 'באיזו יחידה נלמד המושג "' + shortTerm(TERMS[id].t) + '"?',
-          a: [titleOf[uk]].concat(picks.map(function (k) { return titleOf[k]; })),
-          c: 0, why: TERMS[id].t + ' מופיע ביחידה "' + titleOf[uk] + '". ' + TERMS[id].d
-        });
-      });
-    });
-  }
-
-  /* --- 6 + 7. מה נלמד יחד, ויוצא דופן --- */
-  if (unitKeys.length >= 4) {
-    unitKeys.forEach(function (uk) {
-      var mine = byUnit[uk].list.filter(function (id) { return TERMS[id]; });
-      if (mine.length < 3) return;
-      var outside = order.filter(function (id) { return !(unitOf[id] || {})[uk]; });
-      if (outside.length < 3) return;
-
-      var anchor = takeN(mine, 1, r)[0];
-      var mate = takeN(mine.filter(function (x) { return x !== anchor; }), 1, r)[0];
-      var far3 = takeN(outside, 3, r);
-      if (mate && far3.length === 3) {
-        out.push({
-          id: 'g-' + uk, t: first[anchor], auto: true, kind: 'pair', term: anchor,
-          q: 'איזה מהמושגים האלה נלמד באותה יחידה עם "' + shortTerm(TERMS[anchor].t) + '"?',
-          a: [shortTerm(TERMS[mate].t)].concat(far3.map(function (o) { return shortTerm(TERMS[o].t); })),
-          c: 0, why: 'שניהם ביחידה "' + titleOf[uk] + '". ' + TERMS[mate].t + ' — ' + TERMS[mate].d
-        });
-      }
-      var three = takeN(mine, 3, r), odd = takeN(outside, 1, r)[0];
-      if (three.length === 3 && odd) {
-        out.push({
-          id: 'x-' + uk, t: first[three[0]], auto: true, kind: 'odd', term: odd,
-          q: 'שלושה מהמושגים האלה נלמדו ביחידה "' + titleOf[uk] + '". איזה מהם לא?',
-          a: [shortTerm(TERMS[odd].t)].concat(three.map(function (o) { return shortTerm(TERMS[o].t); })),
-          c: 0, why: TERMS[odd].t + ' אינו ביחידה הזו. ' + TERMS[odd].d
-        });
-      }
-    });
-  }
   return out;
 }
 var QPCACHE = {};
 function quizPool() {
   if (!QPCACHE[state.course]) {
-    QPCACHE[state.course] = QUIZ.concat(autoQuestions()).filter(function (q) { return topicById(q.t); })
+    QPCACHE[state.course] = QUIZ.concat(autoQuestions())
+      .filter(function (q) { var t = topicById(q.t); return t && !t.noquiz; })
       .map(function (q) { if (!q.kind) q.kind = 'main'; return q; });
   }
   return QPCACHE[state.course];
