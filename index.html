@@ -500,6 +500,7 @@ h1, h2, h3, .pop b, .empty b { font-weight: 400; }
 .tab[data-view="cards"]::before { content: "\1F0CF\00A0"; }
 .tab[data-view="exam"]::before { content: "\1F4DD\00A0"; }
 .tab[data-view="quiz"]::before { content: "\1F3AF\00A0"; }
+.tab-map::before { content: "\1F5FA\FE0F\00A0"; }
 .search input { border: 2px solid var(--outline); border-radius: 14px; background: var(--surface); }
 .chip { border: 2px solid var(--outline); background: var(--surface); }
 .chip[aria-pressed="true"] { box-shadow: 2px 2px 0 var(--pop-c); }
@@ -525,7 +526,12 @@ h1, h2, h3, .pop b, .empty b { font-weight: 400; }
 /* ---------- cover page ---------- */
 .home { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 30px; box-shadow: 5px 5px 0 var(--pop-c); background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #ffffff; padding: clamp(28px, 6vw, 60px) clamp(20px, 5vw, 52px); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; color: #ffffff; opacity: 0.13; }
+/* תצלום השער, ומעליו הצללה כדי שהכותרת תישאר קריאה */
+.hero-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 33%; z-index: -3; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
+  linear-gradient(to left, hsl(226 44% 14% / .88) 0%, hsl(226 44% 14% / .70) 32%, hsl(226 44% 14% / .34) 66%, hsl(226 44% 14% / .14) 100%); }
+.hero-art { display: none; }
+@media (min-width: 900px) { .hero { min-height: 520px; justify-content: center; } }
 .hero .kick { margin: 0; line-height: 1.35; font-weight: 700; letter-spacing: 0.04em; font-size: 15px; background: rgba(255, 255, 255, 0.18); border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 999px; padding: 2px 14px; }
 .hero h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(50px, 11vw, 100px); line-height: 1.05; text-wrap: balance; }
 .hero h1 mark { display: inline-block; background: #f3dd9a; color: #2a3042; padding: 0 0.2em; border-radius: 0.2em; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.18); transform: rotate(-2.5deg); }
@@ -783,9 +789,11 @@ a.pill, a.course { text-decoration: none; }
 
 /* ---------- מפת המזרח התיכון ---------- */
 .mappage { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.map-bar-l { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .map-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 10px 14px; }
 .map-hero { border-radius: 26px; border: 2px solid var(--outline); box-shadow: 5px 5px 0 var(--pop-c);
   background: linear-gradient(115deg, hsl(176 32% 36%), hsl(196 32% 42%)); color: #fff; padding: 22px clamp(18px, 4vw, 32px) 24px; }
+.map-hero .map-crumb { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; letter-spacing: .03em; color: rgba(255, 255, 255, 0.78); }
 .map-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 5.6vw, 42px); line-height: 1.08; }
 .map-hero p { margin: 8px 0 0; max-width: 60ch; font-size: 15.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.92); }
 .map-modes { display: flex; flex-wrap: wrap; gap: 6px; background: var(--tint); border: 2px solid var(--outline);
@@ -997,6 +1005,7 @@ a.pill, a.course { text-decoration: none; }
 </defs></svg>
 <div id="home" class="home" hidden>
   <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-pic" src="img/cover.jpg" alt="" width="898" height="976" decoding="async" fetchpriority="high">
     <svg class="hero-art" id="hero-art" aria-hidden="true" focusable="false" viewBox="0 0 900 380" preserveAspectRatio="xMidYMid slice"></svg>
     <p class="kick">בר-אילן · מדעי המדינה ולימודי המזרח התיכון</p>
     <h1 id="hero-title">ה<mark>מסכם</mark></h1>
@@ -1077,10 +1086,14 @@ a.pill, a.course { text-decoration: none; }
 
 <div id="map" class="mappage" hidden>
   <div class="map-bar panel">
-    <button class="brand" data-home="1" title="לעמוד הראשי"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" fill="currentColor"/><rect x="6" y="6" width="20" height="20" fill="currentColor" opacity=".5" transform="rotate(45 16 16)"/></svg>המסכם</button>
+    <div class="map-bar-l">
+      <button class="brand" data-home="1" title="לעמוד הראשי"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" fill="currentColor"/><rect x="6" y="6" width="20" height="20" fill="currentColor" opacity=".5" transform="rotate(45 16 16)"/></svg>המסכם</button>
+      <button class="linkish" data-course="orient">← חזרה למבוא למזרחנות</button>
+    </div>
     <nav class="map-modes" id="map-modes" role="tablist" aria-label="מצב תרגול"></nav>
   </div>
   <section class="map-hero">
+    <p class="map-crumb">לימודי המזרח התיכון · מבוא למזרחנות</p>
     <h1>מפת המזרח התיכון</h1>
     <p>כל מה שמסומן על מפת הבחינה: 29 מדינות ושטחים, ולצידם הימים, המצרים, התעלות והיבשות. לכל מדינה גם הבירה, הדגל וקבוצות הדת, מתוך דף המדינות. אפשר ללמוד חופשי או לתרגל.</p>
   </section>
@@ -1152,6 +1165,7 @@ var DOOR_PIC = {
   ps: { src: 'img/door-ps.jpg', alt: 'בניין הכנסת בירושלים' },
   mes: { src: 'img/door-mes.jpg', alt: 'הכעבה במסגד אל-חראם במכה' }
 };
+var MAP_COURSE = 'orient';   /* המפה חיה בתוך הקורס הזה */
 var TRACKS = [
   { id: 'ps', name: 'מדעי המדינה', short: 'מדעי המדינה' },
   { id: 'mes', name: 'לימודי המזרח התיכון', short: 'מזרח תיכון' },
@@ -1169,8 +1183,6 @@ var COURSES = [
   { id: 'orient', track: 'mes', name: 'מבוא למזרחנות' },
   { id: 'arabic', track: 'mes', name: 'תרגול ערבית מתחילים מתב"א', ext: 'arabic/',
     meta: '161 מילים · 226 משפטים · 22 סיפורים · קוראן', badge: 'תרגול' },
-  { id: 'memap', track: 'mes', name: 'מפת המזרח התיכון', page: 'map',
-    meta: '29 מדינות ושטחים · דגלים, בירות, דתות וימים', badge: 'תרגול' },
   { id: 'josh', track: 'elec', name: 'סדנה: ספר יהושע — כיבוש ומוסר' },
   { id: 'myst', track: 'elec', name: 'מבוא למיסטיקה יהודית' },
   { id: 'heb', track: 'elec', name: 'עברית — מבחן פטור', badge: 'תרגול' }
@@ -5621,7 +5633,7 @@ DATA.ott = {
 };
 
 DATA.orient = {
-  note: 'הקורס נבנה מחומרי "בחינה סמסטר א\'": המאמר שעליו ייבחנו — מאיר ליטבק ויהושע טייטלבאום, "אדוארד סעיד ו\'אוריינטליזם\': מספר הערות מתודולוגיות", המזרח החדש מ"ה (תשס"ה) — ולצידו מפת הבחינה ודף "מידע על המדינות". הסיכום עוקב אחר שבעת פרקי המאמר, ולצידו שמונה עשרה שאלות אמריקאיות. את תרגול המפה עצמה אפשר לעשות בעמוד "מפת המזרח התיכון".',
+  note: 'הקורס נבנה מחומרי "בחינה סמסטר א\'": המאמר שעליו ייבחנו — מאיר ליטבק ויהושע טייטלבאום, "אדוארד סעיד ו\'אוריינטליזם\': מספר הערות מתודולוגיות", המזרח החדש מ"ה (תשס"ה) — ולצידו מפת הבחינה ודף "מידע על המדינות". הסיכום עוקב אחר שבעת פרקי המאמר, ולצידו שמונה עשרה שאלות אמריקאיות. את תרגול המפה עצמה אפשר לעשות בלשונית "מפת המזרח התיכון" שבראש הקורס.',
   units: { 'מפה': 'מפת הבחינה ומידע על המדינות', 'מאמר': 'ליטבק וטייטלבאום · אדוארד סעיד ו"אוריינטליזם"' },
   terms: {
     'orientalism': { t: 'אוריינטליזם', d: 'חקר המזרח התיכון, או ה"מזרחנות", כדיסציפלינה מחקרית. אצל סעיד המילה משנה משמעות ונעשית שם לשיח מערבי שולט על המזרח. ליטבק וטייטלבאום טוענים שבעקבותיו הפכה המילה לסיסמה שמאפשרת לבטל חוקרים ואת עבודותיהם בלי דיון.' },
@@ -5843,7 +5855,7 @@ DATA.orient = {
         'הדף מציג גם שני דגלים היסטוריים לצד הנוכחיים: סוריה עד 2024 ואפגניסטן עד 2021.',
         'הזרמים החריגים שכדאי לזכור: {{ibadi|איבאדים}} בעומאן, {{zaydis|שיעים זיידים}} בתימן, {{alawites|עלאווים}} בסוריה ובטורקיה, {{copts|קופטים}} במצרים, ו{{yazidis|יזידים}} בעיראק.',
         'רוב שיעי מופיע בארבע: איראן, עיראק, אזרבייג’ן ובחריין. רוב נוצרי מופיע באתיופיה, ואריתריאה מוגדרת נוצרית ומוסלמית כאחת.',
-        'את התרגול עצמו — מיקום, בירות, דגלים, קבוצת הרוב וימים ומצרים — אפשר לעשות בעמוד "מפת המזרח התיכון".'
+        'את התרגול עצמו — מיקום, בירות, דגלים, קבוצת הרוב וימים ומצרים — אפשר לעשות בלשונית "מפת המזרח התיכון" שבראש הקורס.'
       ],
       qs: [
         'באילו ארבע מדינות בדף המדינות יש רוב שיעי?',
@@ -7333,9 +7345,12 @@ function renderHead() {
   $('cmeta').textContent = has ? TOPICS.length + ' נושאים, ' + Object.keys(TERMS).length + ' מושגים' : 'אין עדיין חומרים בקורס הזה';
   var nt = $('cnote'); var note = has && DATA[c.id].note;
   nt.hidden = !note; nt.innerHTML = note ? '<summary>על הקורס</summary><p>' + note + '</p>' : '';
-  $('tabs').innerHTML = VIEWS.map(function (v) {
+  var tabs = VIEWS.map(function (v) {
     return '<button class="tab" role="tab" data-view="' + v[0] + '" aria-selected="' + (v[0] === state.view) + '">' + v[1] + '</button>';
   }).join('');
+  /* המפה היא חלק מהקורס, ולא עמוד נפרד */
+  if (c.id === MAP_COURSE) tabs += '<button class="tab tab-map" data-page="map">מפת המזרח התיכון</button>';
+  $('tabs').innerHTML = tabs;
 }
 function srcChips() {
   var kinds = {}; TOPICS.forEach(function (t) { kinds[t.src] = 1; });
