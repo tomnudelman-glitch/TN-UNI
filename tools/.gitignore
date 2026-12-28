@@ -1,0 +1,5 @@
+work/
+site/
+locked/
+node_modules/
+__pycache__/
