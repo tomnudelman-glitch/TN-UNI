@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
   // click through every course and every view
   await p.evaluate(() => { state.home = false; state.map = 0; state.tl = 0; renderAll(); });
   await p.waitForTimeout(120);
-  const courses = await p.$$eval('[data-course]', els => els.map(e => e.dataset.course));
+  const courses = await p.evaluate(() => COURSES.map(c => c.id).filter(id => DATA[id] && DATA[id].topics));
   let views = 0;
   for (const c of courses) {
     await p.evaluate(id => { loadCourse(id); state.view = 'exam'; renderAll(); }, c);
