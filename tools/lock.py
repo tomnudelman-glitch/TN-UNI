@@ -40,7 +40,7 @@ GATE = u"""<!doctype html>
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
   :root{--bg:#e0deda;--stone:url("img/stone-light.webp");color-scheme:light}
   :root[data-theme="dark"]{--bg:#121417;--stone:url("img/stone-dark.webp");color-scheme:dark}
@@ -108,6 +108,8 @@ var GATE=(function(){
   var kind=innerWidth/innerHeight<.8?'tall':'wide', played=false, named=false, over=false, html=null, asked=false, wait=0;
   var c=navigator.connection, slow=c&&(c.saveData||/2g/.test(c.effectiveType||''));
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches, deep=!!location.hash.replace('#','');
+  /* אחרי רענון לגרסה חדשה: ישר לאתר, בלי הסרטון */
+  try{ if(sessionStorage.getItem('hm:skip')){ deep=true; sessionStorage.removeItem('hm:skip'); } }catch(e){}
   film.style.backgroundImage='url("img/intro-'+kind+'.jpg")';
   function name(){ if(!named){ named=true; void B.offsetWidth; B.classList.add('named'); } }
   function ask(){
