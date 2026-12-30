@@ -30,91 +30,134 @@ GATE = u"""<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title>__TITLE__</title>
+<script>
+/* אותו מצב תצוגה כמו באתר, לפני הציור הראשון */
+(function(){
+  var t=''; try{ t=localStorage.getItem('hm:theme')||''; }catch(e){}
+  if(!t) t = Math.min(innerWidth||9999,(screen&&screen.width)||9999)<=860 || matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bellefair&family=Heebo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
 <style>
-  :root{
-    --bg:#f0e9db; --ink:#1e1b14; --muted:#6f6756; --rule:#cbc1a9; --accent:#8c2f20;
-    color-scheme:light;
-  }
-  @media (prefers-color-scheme:dark){
-    :root{ --bg:#14130e; --ink:#ebe3d1; --muted:#978f7c; --rule:#3c382d; --accent:#d8826a;
-      color-scheme:dark; }
-  }
+  :root{--bg:#e0deda;--stone:url("img/stone-light.webp");color-scheme:light}
+  :root[data-theme="dark"]{--bg:#121417;--stone:url("img/stone-dark.webp");color-scheme:dark}
   *{box-sizing:border-box}
-  body{
-    margin:0; min-height:100dvh; background:var(--bg); color:var(--ink);
-    font-family:"Heebo",system-ui,sans-serif; display:flex; align-items:center;
-    justify-content:center;
-    padding:40px max(20px,env(safe-area-inset-right,0px)) 40px max(20px,env(safe-area-inset-left,0px));
-  }
-  /* גרגר נייר, כמו בשאר האתר */
-  body::after{
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05;
-    mix-blend-mode:multiply; background-size:180px 180px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  main{width:100%; max-width:390px; position:relative; z-index:1}
-  .mark{width:15px;height:15px;color:var(--accent);display:block;margin-bottom:20px}
-  h1{
-    font-family:"Bellefair",Georgia,serif; font-weight:400; margin:0;
-    font-size:clamp(40px,13vw,58px); line-height:1; letter-spacing:-.01em;
-  }
-  .sub{
-    margin:14px 0 0; color:var(--muted); font-size:12px; letter-spacing:.11em; line-height:1.7;
-  }
-  hr{border:0; border-top:2px solid var(--ink); margin:22px 0 0}
-  form{margin:0; padding-top:22px}
-  label{
-    display:block; font-size:10.5px; letter-spacing:.16em; color:var(--muted);
-    font-weight:600; margin-bottom:9px;
-  }
-  input[type=password]{
-    width:100%; background:transparent; border:0; border-bottom:1px solid var(--rule);
-    border-radius:0; padding:9px 2px; font-size:17px; color:var(--ink);
-    font-family:inherit; letter-spacing:.04em;
-  }
-  input[type=password]:focus{outline:none; border-bottom-color:var(--accent)}
-  .row{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:22px}
-  .remember{display:flex; align-items:center; gap:8px; font-size:11.5px; letter-spacing:.08em; color:var(--muted)}
-  .remember input{accent-color:var(--accent); width:14px; height:14px}
-  button{
-    background:transparent; border:0; border-bottom:1px solid var(--ink); border-radius:0;
-    padding:7px 0; color:var(--ink); font-family:inherit; font-size:12.5px;
-    font-weight:600; letter-spacing:.11em; cursor:pointer;
-  }
-  button:hover:not(:disabled){color:var(--accent); border-bottom-color:var(--accent)}
-  button:disabled{opacity:.45; cursor:default}
-  .msg{margin:18px 0 0; min-height:17px; font-size:11.5px; letter-spacing:.07em; color:var(--accent)}
-  .foot{margin:34px 0 0; padding-top:14px; border-top:1px solid var(--rule);
-    font-size:10.5px; letter-spacing:.09em; color:var(--muted); line-height:1.8}
-  @media (prefers-reduced-motion:no-preference){
-    main{animation:rise .5s cubic-bezier(.2,.75,.25,1) both}
-    @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-  }
+  body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg) var(--stone) 50% 0/1400px;font-family:"Rubik",system-ui,Arial,sans-serif;color:#fbf1dc;overflow-x:hidden}
+  @media(max-width:860px){body{background-size:900px}}
+  #film{position:fixed;inset:0;overflow:hidden;background:#1a110b 50% 50%/cover no-repeat;transition:opacity .5s ease}
+  #film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+  #film video.on{opacity:1}
+  .shade{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(60% 42% at 50% 40%,rgb(14 8 4/.72),rgb(14 8 4/.3) 62%,rgb(14 8 4/.12))}
+  .named .shade{opacity:1}
+  .ask .shade{background:linear-gradient(rgb(14 8 4/.5),rgb(14 8 4/.62));}
+  main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+    padding:24px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));transition:opacity .4s ease}
+  .title{display:grid;justify-items:center;margin:0;transform:translateY(-9.5vh);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .ask .title{transform:none}
+  .mark{width:clamp(44px,5vw,68px);height:clamp(44px,5vw,68px);color:#f0cf8a;margin-bottom:clamp(18px,3vw,40px);opacity:0;transform:translateY(14vh) rotate(-120deg) scale(.4)}
+  h1{margin:0;font-size:clamp(76px,13vw,184px);font-weight:700;line-height:1;letter-spacing:-.035em;display:flex;filter:drop-shadow(0 6px 22px rgb(0 0 0/.55))}
+  .ask h1{font-size:clamp(68px,9vw,128px)}
+  h1 span{display:block;opacity:0;transform:translateY(20vh) rotate(var(--r))}
+  .named .mark,.named h1 span{opacity:1;transform:none;transition:transform 1.05s cubic-bezier(.16,.84,.3,1) var(--d,.16s),opacity .7s ease var(--d,.16s)}
+  form{display:none;width:100%;max-width:400px;margin:0;opacity:0;transform:translateY(18px)}
+  .ask form{display:block}
+  .ask.in form{opacity:1;transform:none;transition:opacity .6s ease .1s,transform .7s cubic-bezier(.2,.8,.2,1) .1s}
+  .field{display:flex;gap:6px;padding:6px;border-radius:999px;background:rgb(24 15 9/.62);box-shadow:inset 0 0 0 1px rgb(255 240 210/.34),0 10px 30px rgb(0 0 0/.35)}
+  .field:focus-within{box-shadow:inset 0 0 0 2px #f0cf8a,0 10px 30px rgb(0 0 0/.35)}
+  input[type=password]{flex:1;min-width:0;height:48px;border:0;background:none;color:#fff;font:500 17px/1 inherit;font-family:inherit;padding:0 18px;outline:none}
+  input[type=password]::placeholder{color:rgb(251 241 220/.78)}
+  button{height:48px;border:0;border-radius:999px;padding:0 26px;background:#fbf1dc;color:#21150c;font:600 16px/1 "Rubik",system-ui,Arial,sans-serif;cursor:pointer}
+  button:hover:not(:disabled){background:#fff}
+  button:disabled{opacity:.6;cursor:default}
+  button:focus-visible,.remember input:focus-visible{outline:3px solid #f0cf8a;outline-offset:2px}
+  .remember{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin-top:8px;font-size:15px;color:#fbf1dc;cursor:pointer}
+  .remember input{width:18px;height:18px;accent-color:#f0cf8a;margin:0}
+  .msg{margin:0;min-height:24px;text-align:center;font-size:15.5px;font-weight:500;color:#ffd9a0}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .leave #film,.leave main{opacity:0}
+  .bare #film,.bare main{display:none}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="film" aria-hidden="true"><video id="fv" muted playsinline preload="none" tabindex="-1" disablepictureinpicture></video><div class="shade"></div></div>
 <main>
-  <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-    <rect x="6" y="6" width="20" height="20" fill="currentColor"/>
-    <rect x="6" y="6" width="20" height="20" fill="currentColor" opacity=".5" transform="rotate(45 16 16)"/>
-  </svg>
-  <h1>__TITLE__</h1>
-  <p class="sub">הדף הזה מוצפן. הסיכומים נפתחים בעזרת הסיסמה, ובלעדיה הם אינם קיימים בקוד המקור.</p>
-  <hr>
+  <div class="title">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="6" y="6" width="20" height="20" fill="currentColor"/>
+      <rect x="6" y="6" width="20" height="20" fill="currentColor" opacity=".5" transform="rotate(45 16 16)"/>
+    </svg>
+    <h1 aria-label="המסכם"><span aria-hidden="true" style="--r:-10deg;--d:.1s">ה</span><span aria-hidden="true" style="--r:-5deg;--d:.05s">מ</span><span aria-hidden="true" style="--r:0deg;--d:0s">ס</span><span aria-hidden="true" style="--r:5deg;--d:.05s">כ</span><span aria-hidden="true" style="--r:10deg;--d:.1s">ם</span></h1>
+  </div>
   <form id="f" autocomplete="on">
-    <label for="p">סיסמה</label>
-    <input id="p" type="password" autocomplete="current-password" autofocus>
-    <div class="row">
-      <span class="remember"><input id="r" type="checkbox" checked><label for="r" style="margin:0;letter-spacing:.08em;font-weight:400;font-size:11.5px">לזכור במכשיר הזה</label></span>
-      <button id="b" type="submit">כניסה</button>
-    </div>
+    <label class="vh" for="p">סיסמה</label>
+    <div class="field"><input id="p" type="password" autocomplete="current-password" placeholder="סיסמה"><button id="b" type="submit">כניסה</button></div>
+    <label class="remember"><input id="r" type="checkbox" checked>לזכור במכשיר הזה</label>
     <p class="msg" id="m" role="status" aria-live="polite"></p>
   </form>
-  <p class="foot">בר-אילן · מדעי המדינה ולימודי המזרח התיכון</p>
 </main>
+<script>
+/* הסרטון קודם לכול: מתחיל עוד לפני שהתוכן המוצפן ירד, ורק אחריו מופיע שדה הסיסמה.
+   במכשיר שהסיסמה שמורה בו הפענוח רץ ברקע, והאתר נפתח ישר מהסרטון. */
+var GATE=(function(){
+  var B=document.body, v=document.getElementById('fv'), film=document.getElementById('film');
+  var saved=null; try{ saved=localStorage.getItem('hm:k'); }catch(e){}
+  var kind=innerWidth/innerHeight<.8?'tall':'wide', played=false, named=false, over=false, html=null, asked=false, wait=0;
+  var c=navigator.connection, slow=c&&(c.saveData||/2g/.test(c.effectiveType||''));
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches, deep=!!location.hash.replace('#','');
+  film.style.backgroundImage='url("img/intro-'+kind+'.jpg")';
+  function name(){ if(!named){ named=true; void B.offsetWidth; B.classList.add('named'); } }
+  function ask(){
+    if(asked) return; asked=true;
+    B.classList.remove('bare'); name(); B.classList.add('ask'); void B.offsetWidth; B.classList.add('in');
+    if(matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('p').focus({preventScroll:true});
+  }
+  function write(){
+    try{ sessionStorage.setItem('hm:film','1'); }catch(e){}
+    var h=html; html=null; document.open(); document.write(h); document.close();
+  }
+  function go(){
+    if(html===null) return;
+    if(B.classList.contains('bare')||calm) return write();
+    B.classList.add('leave'); setTimeout(write,480);
+  }
+  /* סוף הסרטון, או דילוג */
+  function end(){
+    if(over) return; over=true; clearTimeout(wait); name();
+    if(!saved) return ask();
+    if(html!==null) go();
+  }
+  function still(){ if(played||over) return; played=true; clearTimeout(wait); v.remove(); name(); setTimeout(end,saved?1500:1000); }
+  function tick(){
+    if(over) return;
+    if(v.currentTime>=2.72) name();
+    if(v.ended||v.currentTime>=(saved?4.5:4.1)) return end();
+    requestAnimationFrame(tick);
+  }
+  if(saved&&deep){ B.classList.add('bare'); over=true; }
+  else if(calm||deep){ v.remove(); name(); end(); }
+  else {
+    ['pointerdown','keydown','wheel'].forEach(function(n){ addEventListener(n,end,{once:true,passive:true}); });
+    if(slow) still();
+    else {
+      v.muted=true; v.addEventListener('error',still);
+      v.addEventListener('canplaythrough',function(){
+        if(played||over) return;
+        var q=v.play();
+        (q&&q.then?q:Promise.resolve()).then(function(){ if(played) return; played=true; clearTimeout(wait); v.className='on'; tick(); },still);
+      },{once:true});
+      wait=setTimeout(still,4000);
+      v.src='img/intro-'+kind+'.mp4'; v.load();
+    }
+  }
+  return {saved:saved,
+    ready:function(h){ html=h; if(over||asked) go(); },
+    fail:function(){ saved=null; if(over) ask(); }};
+})();
+</script>
 <script id="v" type="application/json">__VAULT__</script>
 <script>
 (function(){
@@ -128,7 +171,7 @@ GATE = u"""<!doctype html>
 
   if(!(window.crypto && crypto.subtle)){
     m.textContent='הדפדפן הזה אינו תומך בפענוח. נסה דפדפן עדכני, או פתח את הדף דרך https.';
-    b.disabled=true; return;
+    b.disabled=true; GATE.fail(); return;
   }
 
   /* גוזר מפתח מהסיסמה, ומנסה לפתוח איתו כל אחת מהעטיפות שנשמרו */
@@ -165,13 +208,13 @@ GATE = u"""<!doctype html>
       .then(function(buf){
         var html=new TextDecoder().decode(buf);
         try{ r.checked ? localStorage.setItem(KEY,pw) : localStorage.removeItem(KEY); }catch(e){}
-        document.open(); document.write(html); document.close();
+        GATE.ready(html);
       })
       .catch(function(){
         b.disabled=false;
         try{ localStorage.removeItem(KEY); }catch(e){}
-        if(!quiet){ m.textContent='סיסמה שגויה.'; p.select(); }
-        else { m.textContent=''; }
+        if(quiet){ GATE.fail(); return; }
+        m.textContent='הסיסמה לא נכונה. אפשר לנסות שוב.'; p.select();
       });
   }
 
@@ -181,9 +224,7 @@ GATE = u"""<!doctype html>
     open_(pw,false);
   });
 
-  /* כניסה חוזרת במכשיר שנשמר בו */
-  var saved=null; try{ saved=localStorage.getItem(KEY); }catch(e){}
-  if(saved){ m.textContent='פותח…'; open_(saved,true); }
+  if(GATE.saved) open_(GATE.saved,true);
 })();
 </script>
 </body>
